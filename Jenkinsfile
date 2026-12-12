@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     environment {
+        PATH            = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
         DOCKERHUB_CREDS = credentials('dockerhub-creds')
         BACKEND_IMAGE   = "${DOCKERHUB_CREDS_USR}/taskflow-backend"
         FRONTEND_IMAGE  = "${DOCKERHUB_CREDS_USR}/taskflow-frontend"
