@@ -2,7 +2,8 @@ pipeline {
     agent any
 
     environment {
-        PATH+DOCKER     = 'C:\\Users\\ASUS\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin'
+        DOCKER_BIN      = 'C:\\Users\\ASUS\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin'
+        PATH            = "${DOCKER_BIN};${env.PATH}"
         DOCKERHUB_CREDS = credentials('dockerhub-creds')
         BACKEND_IMAGE   = "${DOCKERHUB_CREDS_USR}/taskflow-backend"
         FRONTEND_IMAGE  = "${DOCKERHUB_CREDS_USR}/taskflow-frontend"
