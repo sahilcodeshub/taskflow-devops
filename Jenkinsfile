@@ -61,7 +61,7 @@ pipeline {
 
         stage('7. Push Images to Docker Hub') {
             steps {
-                powershell 'echo $env:DOCKERHUB_CREDS_PSW | docker login -u $env:DOCKERHUB_CREDS_USR --password-stdin'
+                powershell '[Console]::Out.Write($env:DOCKERHUB_CREDS_PSW) | docker login -u $env:DOCKERHUB_CREDS_USR --password-stdin'
                 powershell "docker push ${env.BACKEND_IMAGE}:${env.IMAGE_TAG}"
                 powershell "docker push ${env.BACKEND_IMAGE}:latest"
                 powershell "docker push ${env.FRONTEND_IMAGE}:${env.IMAGE_TAG}"
