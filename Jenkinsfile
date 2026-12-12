@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        PATH            = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
+        PATH+DOCKER     = 'C:\\Users\\ASUS\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin'
         DOCKERHUB_CREDS = credentials('dockerhub-creds')
         BACKEND_IMAGE   = "${DOCKERHUB_CREDS_USR}/taskflow-backend"
         FRONTEND_IMAGE  = "${DOCKERHUB_CREDS_USR}/taskflow-frontend"
@@ -71,7 +71,7 @@ pipeline {
 
     post {
         always {
-            powershell 'docker logout'
+            powershell 'try { docker logout } catch {}'
         }
         success {
             echo "Pipeline succeeded! Pushed ${env.BACKEND_IMAGE}:${env.IMAGE_TAG} and ${env.FRONTEND_IMAGE}:${env.IMAGE_TAG}"
