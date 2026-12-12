@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment variables (NEVER commit secrets!)
+.env
+backend/.env
+frontend/.env
+
+# Production builds
+frontend/dist/
+dist/
+build/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Terraform & Ansible sensitive/local files (for upcoming phases)
+.terraform/
+*.tfstate
+*.tfstate.*
