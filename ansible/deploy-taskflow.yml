@@ -1,0 +1,81 @@
+---
+- name: Configure Server and Deploy TaskFlow Stack
+  hosts: taskflow_servers
+  become: true
+
+  vars:
+    dockerhub_user: "sahilcodeshub"
+    app_network: "taskflow-net"
+    mongo_volume: "taskflow-mongo-data"
+
+  tasks:
+    - name: 1. Update apt cache and install prerequisite packages
+      apt:
+        name:
+          - ca-certificates
+          - curl
+          - docker.io
+          - python3-docker
+        state: present
+        update_cache: yes
+
+    - name: 2. Ensure Docker service is started and enabled on boot
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: 3. Add ubuntu user to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes
+      ignore_errors: yes
+
+    - name: 4. Create dedicated Docker bridge network
+      community.docker.docker_network:
+        name: "{{ app_network }}"
+        state: present
+
+    - name: 5. Create persistent Docker volume for MongoDB
+      community.docker.docker_volume:
+        name: "{{ mongo_volume }}"
+        state: present
+
+    - name: 6. Run MongoDB container
+      community.docker.docker_container:
+        name: taskflow-mongo
+        image: mongo:7
+        state: started
+        restart_policy: unless-stopped
+        networks:
+          - name: "{{ app_network }}"
+        volumes:
+          - "{{ mongo_volume }}:/data/db"
+
+    - name: 7. Pull and run TaskFlow Backend container
+      community.docker.docker_container:
+        name: taskflow-backend
+        image: "{{ dockerhub_user }}/taskflow-backend:latest"
+        pull: true
+        state: started
+        restart_policy: unless-stopped
+        networks:
+          - name: "{{ app_network }}"
+        published_ports:
+          - "5000:5000"
+        env:
+          PORT: "5000"
+          MONGO_URI: "mongodb://taskflow-mongo:27017/taskflow"
+
+    - name: 8. Pull and run TaskFlow Frontend container
+      community.docker.docker_container:
+        name: taskflow-frontend
+        image: "{{ dockerhub_user }}/taskflow-frontend:latest"
+        pull: true
+        state: started
+        restart_policy: unless-stopped
+        networks:
+          - name: "{{ app_network }}"
+        published_ports:
+          - "3001:80"

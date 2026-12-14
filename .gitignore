@@ -18,6 +18,9 @@ npm-debug.log*
 Thumbs.db
 
 # Terraform & Ansible sensitive/local files (for upcoming phases)
-.terraform/
+**/.terraform/*
 *.tfstate
 *.tfstate.*
+crash.log
+*.tfvars
+.terraform.lock.hcl
